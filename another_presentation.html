@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMForum - Training</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #0033a0;
+            --primary-light: #1a5ccc;
+            --accent: #00b4d8;
+            --accent2: #ff6b35;
+            --bg-dark: #0a1628;
+            --bg-card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --gradient-1: linear-gradient(135deg, #0033a0 0%, #00b4d8 100%);
+            --gradient-2: linear-gradient(135deg, #0a1628 0%, #1a3a5c 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- Navigation Bar --- */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 22, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            z-index: 100;
+            gap: 16px;
+        }
+
+        .nav-bar button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-bar button:hover { background: var(--primary-light); transform: translateY(-1px); }
+        .nav-bar button:disabled { opacity: 0.3; cursor: default; transform: none; }
+        .nav-bar .overview-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav-bar .overview-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .slide-counter {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            transition: width 0.4s ease;
+        }
+
+        /* --- Slide Container --- */
+        .slides-wrapper {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 80px 80px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            visibility: hidden;
+        }
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            visibility: visible;
+        }
+
+        /* --- Slide Layouts --- */
+        .slide-inner {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Title slide */
+        .slide-title-page {
+            background: var(--gradient-2);
+            text-align: center;
+        }
+        .slide-title-page .slide-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .slide-title-page h1 {
+            font-size: 56px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.1;
+        }
+        .slide-title-page h1 span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .slide-title-page .subtitle {
+            font-size: 22px;
+            color: rgba(255,255,255,0.6);
+            font-weight: 300;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(0, 180, 216, 0.15);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Content slides */
+        .slide-content {
+            background: var(--gradient-2);
+        }
+
+        .slide-header {
+            margin-bottom: 40px;
+        }
+        .slide-header .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .slide-header h2 {
+            font-size: 40px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        /* Cards grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s;
+        }
+        .card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .card-icon.blue { background: rgba(0, 51, 160, 0.3); color: #5b9aff; }
+        .card-icon.teal { background: rgba(0, 180, 216, 0.3); color: #00d4ff; }
+        .card-icon.orange { background: rgba(255, 107, 53, 0.3); color: #ff8c5a; }
+        .card-icon.green { background: rgba(34, 197, 94, 0.3); color: #4ade80; }
+        .card-icon.purple { background: rgba(168, 85, 247, 0.3); color: #c084fc; }
+
+        .card h3 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .card p {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Lists */
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .info-list li {
+            color: rgba(255,255,255,0.8);
+            font-size: 16px;
+            line-height: 1.6;
+            padding-left: 24px;
+            position: relative;
+        }
+        .info-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* Code block */
+        .code-block {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.85);
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .code-block .key { color: #5b9aff; }
+        .code-block .string { color: #4ade80; }
+        .code-block .comment { color: #64748b; }
+        .code-block .keyword { color: #c084fc; }
+        .code-block .number { color: #ff8c5a; }
+
+        /* Diagram / Flow */
+        .flow-horizontal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .flow-box {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 24px 32px;
+            text-align: center;
+            min-width: 180px;
+            transition: all 0.3s;
+        }
+        .flow-box:hover {
+            background: rgba(255,255,255,0.12);
+            transform: scale(1.03);
+        }
+
+        .flow-box h4 {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        .flow-box p {
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .flow-arrow {
+            color: rgba(255,255,255,0.3);
+            font-size: 28px;
+            padding: 0 16px;
+            font-weight: 300;
+        }
+
+        /* Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .comparison-table th {
+            background: rgba(0, 51, 160, 0.3);
+            color: #fff;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .comparison-table td {
+            padding: 14px 20px;
+            color: rgba(255,255,255,0.75);
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            line-height: 1.5;
+        }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .comparison-table tbody tr:hover td { background: rgba(255,255,255,0.04); }
+
+        /* Highlight box */
+        .highlight-box {
+            background: rgba(0, 180, 216, 0.1);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 20px;
+        }
+        .highlight-box p {
+            color: rgba(255,255,255,0.85);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        .highlight-box strong { color: var(--accent); }
+
+        /* Layers diagram */
+        .layers-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .layer {
+            border-radius: 12px;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+        .layer:hover { transform: translateX(8px); }
+        .layer-product {
+            background: rgba(0, 180, 216, 0.15);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+        .layer-service {
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+        .layer-resource {
+            background: rgba(255, 107, 53, 0.15);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+        .layer-label {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            min-width: 120px;
+        }
+        .layer-desc {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+        }
+        .layer-arrow {
+            text-align: center;
+            color: rgba(255,255,255,0.25);
+            font-size: 20px;
+            padding: 4px 0;
+        }
+
+        /* Subsection label */
+        .sub-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .sub-label.blue { background: rgba(0,51,160,0.3); color: #5b9aff; }
+        .sub-label.teal { background: rgba(0,180,216,0.3); color: #00d4ff; }
+        .sub-label.orange { background: rgba(255,107,53,0.3); color: #ff8c5a; }
+
+        .text-block {
+            color: rgba(255,255,255,0.7);
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* Keyboard hints */
+        .kbd-hints {
+            position: fixed;
+            bottom: 60px;
+            right: 24px;
+            color: rgba(255,255,255,0.25);
+            font-size: 12px;
+            z-index: 100;
+        }
+
+        /* Fullscreen button — only shown when embedded in an iframe */
+        .fullscreen-btn {
+            display: none;
+            position: fixed;
+            top: 12px;
+            right: 16px;
+            z-index: 150;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            gap: 8px;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+            transition: background 0.2s, transform 0.2s;
+            text-decoration: none;
+        }
+        .fullscreen-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+        body.in-iframe .fullscreen-btn {
+            display: flex;
+        }
+
+        /* TOC slide */
+        .toc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .toc-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .toc-item:hover { background: rgba(255,255,255,0.06); }
+        .toc-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .toc-number.c1 { background: rgba(0,51,160,0.4); }
+        .toc-number.c2 { background: rgba(0,180,216,0.4); }
+        .toc-number.c3 { background: rgba(168,85,247,0.4); }
+        .toc-number.c4 { background: rgba(255,107,53,0.4); }
+        .toc-text h3 { color: #fff; font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+        .toc-text p { color: rgba(255,255,255,0.45); font-size: 14px; }
+
+        /* ===== Overview Panel ===== */
+        .overview-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10, 22, 40, 0.97);
+            z-index: 200;
+            display: none;
+            overflow-y: auto;
+            padding: 40px;
+        }
+        .overview-overlay.open {
+            display: block;
+        }
+        .overview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        .overview-header h2 {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .overview-close {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .overview-close:hover { background: rgba(255,255,255,0.2); }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .overview-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+        .overview-card:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .overview-card.current {
+            border-color: var(--accent);
+            background: rgba(0, 180, 216, 0.1);
+        }
+        .overview-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg-dark);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .overview-thumb-inner {
+            width: 1920px;
+            height: 1080px;
+            transform-origin: top left;
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .overview-thumb-inner .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 1920px;
+            height: 1080px;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: none;
+        }
+        .overview-card-info {
+            padding: 14px 16px;
+        }
+        .overview-card-num {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        .overview-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+        .overview-card-section {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .slide { padding: 40px 30px 80px; }
+            .slide-title-page h1 { font-size: 36px; }
+            .slide-header h2 { font-size: 28px; }
+            .two-col { grid-template-columns: 1fr; gap: 24px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .flow-horizontal { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+            .overview-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        }
+    .home-link {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(10, 22, 40, 0.8);
+      backdrop-filter: blur(4px);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .home-link:hover {
+      color: rgba(255, 255, 255, 0.95);
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(10, 22, 40, 0.95);
+    }
+    </style>
+</head>
+<body>
+
+<a class="home-link" href="index.html">&#8592; Home</a>
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<!-- ===== Overview Panel ===== -->
+<div class="overview-overlay" id="overviewPanel">
+    <div class="overview-header">
+        <h2>Vista geral dos slides</h2>
+        <button class="overview-close" onclick="toggleOverview()">Fechar (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- SLIDE 0: Title -->
+    <div class="slide slide-title-page active" data-index="0" data-title="TM Forum Open APIs" data-section="">
+        <div class="slide-inner">
+            <div class="badge">Training Session</div>
+            <h1>TM Forum<br><span>Open APIs</span></h1>
+            <p class="subtitle">Standards, Conceitos e Estrutura para Equipas de Desenvolvimento</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 1: Agenda -->
+    <div class="slide slide-content" data-index="1" data-title="Agenda" data-section="">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Agenda</div>
+                <h2>O que vamos abordar</h2>
+            </div>
+            <ul class="toc-list">
+                <li class="toc-item" onclick="goToSlide(2)">
+                    <div class="toc-number c1">1</div>
+                    <div class="toc-text">
+                        <h3>A Import&acirc;ncia de um Standard</h3>
+                        <p>Porque precisamos de normas na ind&uacute;stria de telecomunica&ccedil;&otilde;es</p>
+                    </div>
+                </li>
+                <li class="toc-item" onclick="goToSlide(4)">
+                    <div class="toc-number c2">2</div>
+                    <div class="toc-text">
+                        <h3>Conceitos Fundamentais</h3>
+                        <p>Catalog, Inventory e Order</p>
+                    </div>
+                </li>
+                <li class="toc-item" onclick="goToSlide(8)">
+                    <div class="toc-number c3">3</div>
+                    <div class="toc-text">
+                        <h3>Produto vs Servi&ccedil;o vs Recurso</h3>
+                        <p>As tr&ecirc;s camadas do modelo TMForum</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ==================== SECTION 1: Standards ==================== -->
+
+    <!-- SLIDE 2: Intro Standards -->
+    <div class="slide slide-content" data-index="2" data-title="Porque precisamos de Standards?" data-section="Sec&ccedil;&atilde;o 1">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 1</div>
+                <h2>Porque precisamos de Standards?</h2>
+            </div>
+            <div class="text-block">
+                Quando cada fornecedor define as suas pr&oacute;prias interfaces e modelos de dados, ficamos presos &agrave;s suas decis&otilde;es. Um standard comum d&aacute;-nos liberdade de escolha e acelera tudo o que constru&iacute;mos.
+            </div>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon orange">!</div>
+                    <h3>Evitar Vendor Lock-in</h3>
+                    <p>APIs propriet&aacute;rias criam depend&ecirc;ncia total do fornecedor. Com um standard, qualquer componente BSS/OSS pode ser substitu&iacute;do por outro compat&iacute;vel - sem reescrever integra&ccedil;&otilde;es. A decis&atilde;o de mudar de fornecedor passa a ser de neg&oacute;cio, n&atilde;o t&eacute;cnica.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon teal">&#9889;</div>
+                    <h3>Acelerar a Implementa&ccedil;&atilde;o</h3>
+                    <p>Novos sistemas arrancam mais r&aacute;pido quando j&aacute; existe um contrato de API definido. Em vez de negociar interfaces do zero, come&ccedil;amos com um modelo validado pela ind&uacute;stria e focamo-nos na l&oacute;gica de neg&oacute;cio.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon blue">&#128274;</div>
+                    <h3>Linguagem Comum</h3>
+                    <p>Um standard garante que todas as equipas - desenvolvimento, arquitetura, opera&ccedil;&otilde;es - falam a mesma l&iacute;ngua. Os conceitos, os nomes dos campos e os fluxos s&atilde;o partilhados, reduzindo ambiguidade e erros de comunica&ccedil;&atilde;o.</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p><strong>Na pr&aacute;tica:</strong> Quando precisamos de integrar um novo sistema ou substituir um existente, o standard permite-nos reutilizar conhecimento, documenta&ccedil;&atilde;o e c&oacute;digo - em vez de come&ccedil;ar do zero a cada projeto.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: What is TMForum -->
+    <div class="slide slide-content" data-index="3" data-title="O que &eacute; o TM Forum?" data-section="Sec&ccedil;&atilde;o 1">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 1</div>
+                <h2>O que &eacute; o TM Forum?</h2>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="text-block">
+                        O <strong style="color:#fff">TM Forum</strong> &eacute; uma associa&ccedil;&atilde;o global da ind&uacute;stria de telecomunica&ccedil;&otilde;es com mais de <strong style="color: var(--accent)">850 empresas membro</strong>, incluindo operadores, fornecedores de software e integradores.
+                    </div>
+                    <ul class="info-list">
+                        <li>Define a <strong style="color:#fff">ODA</strong> (Open Digital Architecture) - a arquitetura de refer&ecirc;ncia para transforma&ccedil;&atilde;o digital em telcos</li>
+                        <li>Mais de <strong style="color:#fff">100 Open APIs</strong> padronizadas (TMFxxx)</li>
+                        <li>Business Process Framework <strong style="color:#fff">eTOM</strong> (enhanced Telecom Operations Map)</li>
+                        <li>Information Framework <strong style="color:#fff">SID</strong> (Shared Information/Data Model)</li>
+                        <li>Componentes ODA - software modular e interoper&aacute;vel exposto via Open APIs</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="card" style="margin-bottom: 16px;">
+                        <div class="card-icon green">+</div>
+                        <h3>Benef&iacute;cios concretos</h3>
+                        <p>Interoperabilidade entre sistemas, redu&ccedil;&atilde;o de custos de integra&ccedil;&atilde;o, ecossistema de fornecedores compat&iacute;vel, vocabul&aacute;rio comum entre equipas t&eacute;cnicas e de neg&oacute;cio.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">~</div>
+                        <h3>Na pr&aacute;tica</h3>
+                        <p>As nossas APIs seguem as especifica&ccedil;&otilde;es TMForum para garantir compatibilidade com o ecossistema e facilitar integra&ccedil;&otilde;es futuras com parceiros e novos sistemas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SECTION 2: Concepts ==================== -->
+
+    <!-- SLIDE 5: Intro Concepts -->
+    <div class="slide slide-content" data-index="5" data-title="Conceitos Fundamentais" data-section="Sec&ccedil;&atilde;o 2">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 2</div>
+                <h2>Conceitos Fundamentais</h2>
+            </div>
+            <div class="text-block">
+                O TMForum organiza a informa&ccedil;&atilde;o em torno de tr&ecirc;s conceitos-chave que representam fases distintas do ciclo de vida. Estes conceitos aplicam-se transversalmente a Produtos, Servi&ccedil;os e Recursos.
+            </div>
+            <div class="flow-horizontal">
+                <div class="flow-box">
+                    <h4>Catalog</h4>
+                    <p>O que podemos oferecer</p>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-box">
+                    <h4>Order</h4>
+                    <p>O que o cliente pediu</p>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-box">
+                    <h4>Inventory</h4>
+                    <p>O que est&aacute; ativo/existe</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p><strong>Analogia:</strong> Pensem num restaurante. O <strong>Catalog</strong> &eacute; o menu (o que est&aacute; dispon&iacute;vel). A <strong>Order</strong> &eacute; o pedido que fazem ao empregado. O <strong>Inventory</strong> &eacute; o prato que est&aacute; efetivamente na mesa.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Catalog -->
+    <div class="slide slide-content" data-index="6" data-title="Catalog" data-section="Sec&ccedil;&atilde;o 2">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 2 &mdash; Catalog</div>
+                <h2>Catalog - "O que podemos oferecer"</h2>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="text-block">
+                        O Catalog cont&eacute;m as <strong style="color:#fff">defini&ccedil;&otilde;es e templates</strong> daquilo que a organiza&ccedil;&atilde;o disponibiliza. N&atilde;o representa inst&acirc;ncias reais - representa o "molde".
+                    </div>
+                    <ul class="info-list">
+                        <li><strong style="color:#fff">Product Catalog</strong> (TMF620) - Ofertas comerciais dispon&iacute;veis para clientes</li>
+                        <li><strong style="color:#fff">Service Catalog</strong> (TMF633) - Especifica&ccedil;&otilde;es t&eacute;cnicas de servi&ccedil;os</li>
+                        <li><strong style="color:#fff">Resource Catalog</strong> (TMF634) - Especifica&ccedil;&otilde;es de recursos (equipamentos, rede)</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="code-block"><span class="comment">// Exemplo: Product Offering no Catalog</span>
+{
+  <span class="key">"id"</span>: <span class="string">"offer-fiber-500"</span>,
+  <span class="key">"name"</span>: <span class="string">"Fibra 500Mbps"</span>,
+  <span class="key">"lifecycleStatus"</span>: <span class="string">"Active"</span>,
+  <span class="key">"productSpecification"</span>: {
+    <span class="key">"id"</span>: <span class="string">"spec-fiber"</span>,
+    <span class="key">"name"</span>: <span class="string">"Internet Fibra"</span>
+  },
+  <span class="key">"productOfferingPrice"</span>: [{
+    <span class="key">"name"</span>: <span class="string">"Mensalidade"</span>,
+    <span class="key">"priceType"</span>: <span class="string">"recurring"</span>,
+    <span class="key">"price"</span>: { <span class="key">"value"</span>: <span class="number">29.99</span> }
+  }]
+}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Order -->
+    <div class="slide slide-content" data-index="7" data-title="Order" data-section="Sec&ccedil;&atilde;o 2">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 2 &mdash; Order</div>
+                <h2>Order - "O que o cliente pediu"</h2>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="text-block">
+                        A Order representa um <strong style="color:#fff">pedido concreto</strong> de um cliente para adquirir, modificar ou cancelar algo definido no Catalog. &Eacute; o motor de mudan&ccedil;a no sistema.
+                    </div>
+                    <ul class="info-list">
+                        <li><strong style="color:#fff">Product Order</strong> (TMF622) - Pedido comercial do cliente</li>
+                        <li><strong style="color:#fff">Service Order</strong> (TMF641) - Pedido t&eacute;cnico de ativa&ccedil;&atilde;o/desativa&ccedil;&atilde;o de servi&ccedil;o</li>
+                        <li><strong style="color:#fff">Resource Order</strong> (TMF652) - Pedido de aloca&ccedil;&atilde;o/configura&ccedil;&atilde;o de recurso</li>
+                    </ul>
+                    <div class="highlight-box" style="margin-top: 24px;">
+                        <p><strong>Cascata t&iacute;pica:</strong> Um Product Order despoleta um ou mais Service Orders, que por sua vez despoletam Resource Orders.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="code-block"><span class="comment">// Exemplo: Product Order</span>
+{
+  <span class="key">"id"</span>: <span class="string">"ord-20240315-001"</span>,
+  <span class="key">"state"</span>: <span class="string">"acknowledged"</span>,
+  <span class="key">"orderDate"</span>: <span class="string">"2024-03-15T10:30:00Z"</span>,
+  <span class="key">"productOrderItem"</span>: [{
+    <span class="key">"action"</span>: <span class="string">"add"</span>,
+    <span class="key">"productOffering"</span>: {
+      <span class="key">"id"</span>: <span class="string">"offer-fiber-500"</span>,
+      <span class="key">"name"</span>: <span class="string">"Fibra 500Mbps"</span>
+    },
+    <span class="key">"product"</span>: {
+      <span class="key">"place"</span>: [{
+        <span class="key">"role"</span>: <span class="string">"installationAddress"</span>,
+        <span class="key">"id"</span>: <span class="string">"addr-12345"</span>
+      }]
+    }
+  }]
+}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Inventory -->
+    <div class="slide slide-content" data-index="8" data-title="Inventory" data-section="Sec&ccedil;&atilde;o 2">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 2 &mdash; Inventory</div>
+                <h2>Inventory - "O que est&aacute; ativo"</h2>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="text-block">
+                        O Inventory regista as <strong style="color:#fff">inst&acirc;ncias reais</strong> que existem no sistema. &Eacute; o resultado de uma Order processada com sucesso. Representa o estado atual.
+                    </div>
+                    <ul class="info-list">
+                        <li><strong style="color:#fff">Product Inventory</strong> (TMF637) - Produtos ativos do cliente</li>
+                        <li><strong style="color:#fff">Service Inventory</strong> (TMF638) - Servi&ccedil;os t&eacute;cnicos aprovisionados</li>
+                        <li><strong style="color:#fff">Resource Inventory</strong> (TMF639) - Recursos f&iacute;sicos/l&oacute;gicos alocados</li>
+                    </ul>
+                    <div class="highlight-box" style="margin-top: 24px;">
+                        <p><strong>Ponto-chave:</strong> O Inventory &eacute; a "source of truth" - representa o que realmente existe e est&aacute; configurado, n&atilde;o o que foi pedido ou o que est&aacute; dispon&iacute;vel.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="code-block"><span class="comment">// Exemplo: Product no Inventory</span>
+{
+  <span class="key">"id"</span>: <span class="string">"prod-inst-98765"</span>,
+  <span class="key">"status"</span>: <span class="string">"active"</span>,
+  <span class="key">"startDate"</span>: <span class="string">"2024-03-16T00:00:00Z"</span>,
+  <span class="key">"productOffering"</span>: {
+    <span class="key">"id"</span>: <span class="string">"offer-fiber-500"</span>
+  },
+  <span class="key">"productCharacteristic"</span>: [{
+    <span class="key">"name"</span>: <span class="string">"downloadSpeed"</span>,
+    <span class="key">"value"</span>: <span class="string">"500Mbps"</span>
+  }],
+  <span class="key">"relatedParty"</span>: [{
+    <span class="key">"role"</span>: <span class="string">"customer"</span>,
+    <span class="key">"id"</span>: <span class="string">"cust-54321"</span>
+  }]
+}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== SECTION 3: Product vs Service vs Resource ==================== -->
+
+    <!-- SLIDE 14: Intro PSR -->
+    <div class="slide slide-content" data-index="9" data-title="Produto, Servi&ccedil;o e Recurso" data-section="Sec&ccedil;&atilde;o 3">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 3</div>
+                <h2>Produto, Servi&ccedil;o e Recurso</h2>
+            </div>
+            <div class="text-block">
+                O modelo TMForum organiza-se em <strong style="color:#fff">tr&ecirc;s camadas</strong> que separam a vis&atilde;o comercial da vis&atilde;o t&eacute;cnica. Esta separa&ccedil;&atilde;o &eacute; fundamental para a flexibilidade do sistema.
+            </div>
+            <div class="layers-stack">
+                <div class="layer layer-product">
+                    <div class="layer-label" style="color: #00d4ff;">Produto</div>
+                    <div class="layer-desc">Vis&atilde;o do <strong style="color:#fff">cliente/neg&oacute;cio</strong>. O que o cliente compra e v&ecirc; na fatura. Exemplo: "Pacote Fibra 500Mbps + TV"</div>
+                </div>
+                <div class="layer-arrow">&darr;</div>
+                <div class="layer layer-service">
+                    <div class="layer-label" style="color: #c084fc;">Servi&ccedil;o</div>
+                    <div class="layer-desc">Vis&atilde;o <strong style="color:#fff">t&eacute;cnica/operacional</strong>. Capacidade funcional entregue ao cliente. Exemplo: "Internet Access Service", "IPTV Service"</div>
+                </div>
+                <div class="layer-arrow">&darr;</div>
+                <div class="layer layer-resource">
+                    <div class="layer-label" style="color: #ff8c5a;">Recurso</div>
+                    <div class="layer-desc">Vis&atilde;o de <strong style="color:#fff">infraestrutura</strong>. Componentes f&iacute;sicos ou l&oacute;gicos que suportam o servi&ccedil;o. Exemplo: "ONT", "VLAN 100", "Porta GPON"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 15: Detailed comparison -->
+    <div class="slide slide-content" data-index="10" data-title="Compara&ccedil;&atilde;o detalhada" data-section="Sec&ccedil;&atilde;o 3">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 3</div>
+                <h2>Compara&ccedil;&atilde;o detalhada</h2>
+            </div>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th style="color: #00d4ff;">Produto</th>
+                        <th style="color: #c084fc;">Servi&ccedil;o</th>
+                        <th style="color: #ff8c5a;">Recurso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong style="color:#fff">Perspetiva</strong></td>
+                        <td>Cliente / Comercial</td>
+                        <td>Opera&ccedil;&otilde;es / IT</td>
+                        <td>Infraestrutura / Rede</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:#fff">Quem gere</strong></td>
+                        <td>Equipa de produto/marketing</td>
+                        <td>Equipa de service design</td>
+                        <td>Equipa de rede/infra</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:#fff">Exemplo Catalog</strong></td>
+                        <td>TMF620 - Product Offering "Fibra 500"</td>
+                        <td>TMF633 - Service Spec "Internet Access"</td>
+                        <td>TMF634 - Resource Spec "ONT ZTE F670G"</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:#fff">Exemplo Order</strong></td>
+                        <td>TMF622 - Product Order</td>
+                        <td>TMF641 - Service Order</td>
+                        <td>TMF652 - Resource Order</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:#fff">Exemplo Inventory</strong></td>
+                        <td>TMF637 - Product ativo do cliente</td>
+                        <td>TMF638 - Service aprovisionado</td>
+                        <td>TMF639 - Equipamento instalado</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:#fff">Rela&ccedil;&atilde;o</strong></td>
+                        <td>1 produto pode usar N servi&ccedil;os</td>
+                        <td>1 servi&ccedil;o pode usar N recursos</td>
+                        <td>1 recurso pode suportar N servi&ccedil;os</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SLIDE 16: Real example -->
+    <div class="slide slide-content" data-index="11" data-title="Exemplo real: Ativa&ccedil;&atilde;o de Fibra" data-section="Sec&ccedil;&atilde;o 3">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 3</div>
+                <h2>Exemplo real: Ativa&ccedil;&atilde;o de Fibra</h2>
+            </div>
+            <div class="text-block">
+                Quando um cliente contrata "Fibra 500Mbps", o que acontece em cada camada:
+            </div>
+            <div class="cards-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="card" style="border-color: rgba(0,180,216,0.3);">
+                    <div class="sub-label teal">Produto</div>
+                    <h3 style="color: #00d4ff;">Pacote Fibra 500</h3>
+                    <p>
+                        <strong style="color:#fff">Catalog:</strong> Product Offering com pre&ccedil;o, SLA, condi&ccedil;&otilde;es<br><br>
+                        <strong style="color:#fff">Order:</strong> Cliente pede ativa&ccedil;&atilde;o na loja/online<br><br>
+                        <strong style="color:#fff">Inventory:</strong> Subscri&ccedil;&atilde;o ativa com data in&iacute;cio e fatura&ccedil;&atilde;o
+                    </p>
+                </div>
+                <div class="card" style="border-color: rgba(168,85,247,0.3);">
+                    <div class="sub-label" style="background: rgba(168,85,247,0.3); color: #c084fc;">Servi&ccedil;o</div>
+                    <h3 style="color: #c084fc;">Internet Access + IPTV</h3>
+                    <p>
+                        <strong style="color:#fff">Catalog:</strong> Service Spec com par&acirc;metros t&eacute;cnicos (bandwidth, QoS)<br><br>
+                        <strong style="color:#fff">Order:</strong> Orquestrador cria service orders<br><br>
+                        <strong style="color:#fff">Inventory:</strong> Servi&ccedil;o configurado e operacional
+                    </p>
+                </div>
+                <div class="card" style="border-color: rgba(255,107,53,0.3);">
+                    <div class="sub-label orange">Recurso</div>
+                    <h3 style="color: #ff8c5a;">ONT + VLAN + Porta GPON</h3>
+                    <p>
+                        <strong style="color:#fff">Catalog:</strong> Resource Specs dos equipamentos e config<br><br>
+                        <strong style="color:#fff">Order:</strong> Aprovisionamento autom&aacute;tico na rede<br><br>
+                        <strong style="color:#fff">Inventory:</strong> Equipamento instalado, porta alocada, VLAN configurada
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 17: Why this separation matters -->
+    <div class="slide slide-content" data-index="12" data-title="Porque esta separa&ccedil;&atilde;o importa?" data-section="Sec&ccedil;&atilde;o 3">
+        <div class="slide-inner">
+            <div class="slide-header">
+                <div class="section-label">Sec&ccedil;&atilde;o 3</div>
+                <h2>Porque esta separa&ccedil;&atilde;o importa?</h2>
+            </div>
+            <div class="cards-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="card">
+                    <div class="card-icon teal">F</div>
+                    <h3>Flexibilidade Comercial</h3>
+                    <p>Marketing pode criar novos produtos combinando servi&ccedil;os existentes sem alterar a infraestrutura. "Fibra 500 + TV" e "Fibra 500 + Gaming" usam os mesmos servi&ccedil;os com packaging diferente.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon purple">I</div>
+                    <h3>Independ&ecirc;ncia Tecnol&oacute;gica</h3>
+                    <p>A rede pode migrar de GPON para XGS-PON (camada recurso) sem afetar o servi&ccedil;o ou o produto. O cliente continua com "Fibra 500Mbps".</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon green">E</div>
+                    <h3>Equipas Aut&oacute;nomas</h3>
+                    <p>Cada equipa gere a sua camada com as suas ferramentas e ritmo. A equipa de produto n&atilde;o precisa de entender detalhes de rede e vice-versa.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon orange">R</div>
+                    <h3>Reutiliza&ccedil;&atilde;o</h3>
+                    <p>O mesmo servi&ccedil;o "Internet Access" pode ser usado por m&uacute;ltiplos produtos. O mesmo recurso "VLAN" pode suportar m&uacute;ltiplos servi&ccedil;os. M&aacute;ximo de reutiliza&ccedil;&atilde;o.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 18: Closing -->
+    <div class="slide slide-title-page" data-index="13" data-title="Takeaways" data-section="Resumo">
+        <div class="slide-inner">
+            <div class="badge">Resumo</div>
+            <h1>Takeaways</h1>
+            <div style="text-align: left; max-width: 700px; margin: 0 auto;">
+                <ul class="info-list">
+                    <li>Standards TMForum reduzem custo de integra&ccedil;&atilde;o e aceleram time-to-market</li>
+                    <li><strong style="color:#fff">Catalog</strong> (template) &rarr; <strong style="color:#fff">Order</strong> (pedido) &rarr; <strong style="color:#fff">Inventory</strong> (realidade)</li>
+                    <li>O documento OpenAPI/Swagger &eacute; a refer&ecirc;ncia principal para developers</li>
+                    <li><strong style="color: #00d4ff">Produto</strong> (comercial) &rarr; <strong style="color: #c084fc">Servi&ccedil;o</strong> (t&eacute;cnico) &rarr; <strong style="color: #ff8c5a">Recurso</strong> (infra) - tr&ecirc;s camadas, tr&ecirc;s vis&otilde;es</li>
+                </ul>
+            </div>
+            <p class="subtitle" style="margin-top: 40px;">Quest&otilde;es?</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav-bar">
+    <button id="prevBtn" onclick="navigate(-1)" disabled>&larr; Anterior</button>
+    <span class="slide-counter" id="counter">1 / 19</span>
+    <button class="overview-btn" onclick="toggleOverview()">Vista Geral</button>
+    <button id="nextBtn" onclick="navigate(1)">Seguinte &rarr;</button>
+</div>
+
+<div class="kbd-hints">&#8592; &#8594; para navegar &middot; G para vista geral</div>
+
+<a class="fullscreen-btn" id="fullscreenBtn" href="" target="_blank" title="Abrir em ecrã completo">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    Abrir em ecrã completo
+</a>
+
+<script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    const progress = document.getElementById('progress');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overviewPanel = document.getElementById('overviewPanel');
+    const overviewGrid = document.getElementById('overviewGrid');
+
+    // Build overview grid with slide thumbnails
+    let overviewBuilt = false;
+    function buildOverview() {
+        if (!overviewBuilt) {
+            overviewGrid.innerHTML = '';
+            slides.forEach(function(slide, i) {
+                const title = slide.getAttribute('data-title') || 'Slide ' + (i + 1);
+                const section = slide.getAttribute('data-section') || '';
+                const card = document.createElement('div');
+                card.className = 'overview-card';
+                card.setAttribute('data-ov-index', i);
+
+                // Thumbnail container
+                const thumb = document.createElement('div');
+                thumb.className = 'overview-thumb';
+                const thumbInner = document.createElement('div');
+                thumbInner.className = 'overview-thumb-inner';
+                // Clone the slide content
+                const clone = slide.cloneNode(true);
+                clone.classList.remove('active');
+                clone.style.cssText = 'position:absolute;top:0;left:0;width:1920px;height:1080px;opacity:1;visibility:visible;pointer-events:none;';
+                thumbInner.appendChild(clone);
+                thumb.appendChild(thumbInner);
+
+                // Info area
+                const info = document.createElement('div');
+                info.className = 'overview-card-info';
+                info.innerHTML =
+                    '<div class="overview-card-num">Slide ' + (i + 1) + ' / ' + total + '</div>' +
+                    '<div class="overview-card-title">' + title + '</div>' +
+                    (section ? '<div class="overview-card-section">' + section + '</div>' : '');
+
+                card.appendChild(thumb);
+                card.appendChild(info);
+
+                card.addEventListener('click', function() {
+                    goToSlide(i);
+                    toggleOverview();
+                });
+                overviewGrid.appendChild(card);
+            });
+            overviewBuilt = true;
+            // Calculate scale after DOM paint
+            requestAnimationFrame(scaleOverviewThumbs);
+        }
+        // Update current highlight
+        document.querySelectorAll('.overview-card').forEach(function(c) {
+            c.classList.toggle('current', parseInt(c.getAttribute('data-ov-index')) === current);
+        });
+    }
+
+    function scaleOverviewThumbs() {
+        document.querySelectorAll('.overview-thumb').forEach(function(thumb) {
+            var inner = thumb.querySelector('.overview-thumb-inner');
+            var scale = thumb.offsetWidth / 1920;
+            inner.style.transform = 'scale(' + scale + ')';
+        });
+    }
+    window.addEventListener('resize', function() {
+        if (overviewBuilt) requestAnimationFrame(scaleOverviewThumbs);
+    });
+
+    function toggleOverview() {
+        const isOpen = overviewPanel.classList.contains('open');
+        if (isOpen) {
+            overviewPanel.classList.remove('open');
+        } else {
+            buildOverview();
+            overviewPanel.classList.add('open');
+        }
+    }
+
+    function goToSlide(index) {
+        if (index < 0 || index >= total || index === current) return;
+        slides[current].classList.remove('active');
+        current = index;
+        slides[current].classList.add('active');
+        updateUI();
+    }
+
+    function navigate(dir) {
+        goToSlide(current + dir);
+    }
+
+    function updateUI() {
+        progress.style.width = ((current + 1) / total * 100) + '%';
+        counter.textContent = (current + 1) + ' / ' + total;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === total - 1;
+    }
+
+    document.addEventListener('keydown', function(e) {
+        // Close overview on Escape
+        if (e.key === 'Escape' && overviewPanel.classList.contains('open')) {
+            toggleOverview();
+            return;
+        }
+        // Don't navigate when overview is open
+        if (overviewPanel.classList.contains('open')) return;
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            navigate(1);
+        }
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            navigate(-1);
+        }
+        if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+        if (e.key === 'End') { e.preventDefault(); goToSlide(total - 1); }
+        if (e.key === 'g' || e.key === 'G') { toggleOverview(); }
+    });
+
+    // Touch support
+    let touchStartX = 0;
+    document.addEventListener('touchstart', function(e) { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', function(e) {
+        if (overviewPanel.classList.contains('open')) return;
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+    });
+
+    updateUI();
+
+    // Show fullscreen button when embedded inside an iframe (e.g. Confluence)
+    (function() {
+        function openFullscreen(e) {
+            e.preventDefault();
+            var html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+            var blob = new Blob([html], { type: 'text/html' });
+            var url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+        try {
+            if (window.self !== window.top) {
+                document.body.classList.add('in-iframe');
+                document.getElementById('fullscreenBtn').addEventListener('click', openFullscreen);
+            }
+        } catch (e) {
+            // Cross-origin parent — still inside an iframe
+            document.body.classList.add('in-iframe');
+            document.getElementById('fullscreenBtn').addEventListener('click', openFullscreen);
+        }
+    })();
+</script>
+
+</body>
+</html>

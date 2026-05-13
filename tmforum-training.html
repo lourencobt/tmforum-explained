@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TMforum Training - Foundational Concepts</title>
+  <style>
+    :root {
+      --section-1: #2563eb;
+      --section-2: #059669;
+      --section-3: #d97706;
+      --section-4: #7c3aed;
+      --section-5: #dc2626;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      overflow: hidden;
+      background: #ffffff;
+      color: #1a1a2e;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .slide-container {
+      display: flex;
+      width: var(--sw, 100vw);
+      height: var(--sh, 100vh);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide-container {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .slide {
+      min-width: var(--sw, 100vw);
+      height: var(--sh, 100vh);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 6rem;
+      box-sizing: border-box;
+      border-left: 6px solid transparent;
+    }
+
+    .slide .content {
+      max-width: 900px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      line-height: 1.3;
+    }
+
+    ul {
+      list-style-type: disc;
+      padding-left: 2rem;
+    }
+
+    li {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Section 1: Why Standards (blue) */
+    .slide[data-section-index="1"] {
+      border-left-color: var(--section-1);
+    }
+    .slide[data-section-index="1"] h1,
+    .slide[data-section-index="1"] h2 {
+      color: var(--section-1);
+    }
+
+    /* Section 2: Core Concepts (emerald) */
+    .slide[data-section-index="2"] {
+      border-left-color: var(--section-2);
+    }
+    .slide[data-section-index="2"] h1,
+    .slide[data-section-index="2"] h2 {
+      color: var(--section-2);
+    }
+
+    /* Section 3: Product/Service/Resource (amber) */
+    .slide[data-section-index="3"] {
+      border-left-color: var(--section-3);
+    }
+    .slide[data-section-index="3"] h1,
+    .slide[data-section-index="3"] h2 {
+      color: var(--section-3);
+    }
+
+    /* Section 4: Parties (violet) */
+    .slide[data-section-index="4"] {
+      border-left-color: var(--section-4);
+    }
+    .slide[data-section-index="4"] h1,
+    .slide[data-section-index="4"] h2 {
+      color: var(--section-4);
+    }
+
+    /* Section 5: Open API Structure (red) */
+    .slide[data-section-index="5"] {
+      border-left-color: var(--section-5);
+    }
+    .slide[data-section-index="5"] h1,
+    .slide[data-section-index="5"] h2 {
+      color: var(--section-5);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: var(--section-1);
+      z-index: 100;
+      transition: width 0.3s ease;
+    }
+
+    /* Slide info (section name + counter) */
+    .slide-info {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      font-size: 0.875rem;
+      color: #64748b;
+      z-index: 100;
+    }
+
+    .section-name {
+      font-weight: 600;
+    }
+
+    .slide-counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* TOC overlay */
+    .toc-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toc-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toc-content {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 2.5rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .toc-content h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      color: #1a1a2e;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .toc-list li {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: background 0.15s ease;
+    }
+
+    .toc-list li:hover {
+      background: #f1f5f9;
+    }
+
+    .toc-list li .toc-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .toc-hint {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    kbd {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    /* Expandable detail sections for self-study */
+    details.study-detail {
+      margin-top: 1.5rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0;
+      font-size: 1.125rem;
+      line-height: 1.6;
+      background: #f8fafc;
+    }
+
+    details.study-detail summary {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #475569;
+      font-size: 1rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    details.study-detail summary::before {
+      content: "\25B6";
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+
+    details.study-detail[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    details.study-detail .detail-content {
+      padding: 0.75rem 1rem 1rem;
+      border-top: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    details.study-detail .detail-content p {
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+
+    details.study-detail .detail-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Fragment reveal */
+    .fragment {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .fragment.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Diagram slides */
+    .diagram-container {
+      width: 100%;
+      max-width: 800px;
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .diagram-container .mermaid {
+      width: 100%;
+    }
+
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+      font-size: 16px;
+    }
+
+    /* Modern Mermaid diagram styling */
+    .diagram-container svg .node rect,
+    .diagram-container svg .node polygon {
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.08));
+    }
+
+    .diagram-container svg .edgeLabel {
+      background-color: white !important;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .diagram-container svg .edgeLabel rect {
+      fill: white !important;
+      stroke: none !important;
+      rx: 4;
+      ry: 4;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.06));
+    }
+
+    .diagram-container svg .cluster rect {
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05));
+    }
+
+    .diagram-container svg .cluster .nodeLabel {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .diagram-container svg .nodeLabel {
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .diagram-container svg .edgePath path {
+      stroke-linecap: round;
+    }
+
+    /* Progressive diagram stages */
+    .diagram-stage {
+      display: none;
+      width: 100%;
+    }
+
+    .diagram-stage.active {
+      display: block;
+    }
+
+    .diagram-progress-hint {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    /* Fullscreen breakout button (iframe only) */
+    .fullscreen-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 150;
+      backdrop-filter: blur(4px);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .fullscreen-btn:hover {
+      background: #ffffff;
+      border-color: #94a3b8;
+      color: #1e293b;
+    }
+    body.in-iframe .fullscreen-btn {
+      display: flex;
+    }
+    .home-link {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #64748b;
+      text-decoration: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .home-link:hover {
+      color: #1e293b;
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <script>(function(){
+    var DESIGN_W = 1280, DESIGN_H = 720;
+    function applyScale() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var s = Math.min(1, Math.min(vw / DESIGN_W, vh / DESIGN_H));
+      var root = document.documentElement;
+      root.style.setProperty('--sw', DESIGN_W + 'px');
+      root.style.setProperty('--sh', DESIGN_H + 'px');
+      document.body.style.width = DESIGN_W + 'px';
+      document.body.style.height = DESIGN_H + 'px';
+      document.body.style.overflow = 'hidden';
+      document.body.style.transform = 'scale(' + s + ')';
+      document.body.style.transformOrigin = 'top left';
+      root.style.width = vw + 'px';
+      root.style.height = vh + 'px';
+      root.style.overflow = 'hidden';
+    }
+    applyScale();
+    window.addEventListener('resize', applyScale);
+  })();</script>
+
+  <a class="home-link" href="index.html">&#8592; Home</a>
+  <div class="progress-bar" id="progressBar"></div>
+  <button class="fullscreen-btn" id="fullscreenBtn" type="button">&#x26F6; Fullscreen</button>
+  <div class="slide-info" id="slideInfo">
+    <span class="section-name" id="sectionName">Section 1: Why Standards</span>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+  </div>
+
+  <div class="toc-overlay" id="tocOverlay">
+    <div class="toc-content">
+      <h2>Table of Contents</h2>
+      <ul class="toc-list" id="tocList"></ul>
+      <p class="toc-hint">Press <kbd>T</kbd> or <kbd>Esc</kbd> to close</p>
+    </div>
+  </div>
+
+  <div class="slide-container">
+
+    <!-- Section 1: Why Standards — Slide 1 -->
+    <div class="slide" data-section="Why Standards" data-section-index="1">
+      <div class="content">
+        <h1>The Integration Problem</h1>
+        <ul>
+          <li>You build an API for managing customer orders</li>
+          <li>Another team builds a "request" API for the same thing -- different field names, different status values, different error codes</li>
+          <li>A vendor delivers a third version -- their "transaction" API with its own data model</li>
+          <li>Now you write glue code between all three -- and maintain it forever</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Why this keeps happening</summary>
+          <div class="detail-content">
+            <p>Without an agreed standard, each team makes rational local decisions that create global chaos. Team A calls it "customerId", Team B calls it "accountRef", the vendor calls it "subscriberKey". All mean the same thing. Multiply this across 50+ integration points and you get months of mapping work per project.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 1: Why Standards — Slide 2 -->
+    <div class="slide" data-section="Why Standards" data-section-index="1">
+      <div class="content">
+        <h2>A Shared Vocabulary</h2>
+        <ul>
+          <li>TMforum defines common terms: "Product", "Service", "Resource", "Party", "Order"</li>
+          <li>Every vendor, team, and system uses the same names for the same concepts</li>
+          <li>APIs follow the same patterns: consistent paths, status values, and operations</li>
+          <li>New team members read one standard instead of reverse-engineering each integration</li>
+        </ul>
+        <details class="study-detail">
+          <summary>What TMforum actually provides</summary>
+          <div class="detail-content">
+            <p>TMforum is an industry association. Their key deliverables for developers are: Open APIs (50+ standardized REST API specifications), the Information Framework (SID) which defines the shared data model, and the Business Process Framework (eTOM) which maps business processes. We focus on the Open APIs and the concepts behind them.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 1: Why Standards — Slide 3 -->
+    <div class="slide" data-section="Why Standards" data-section-index="1">
+      <div class="content">
+        <h2>Without Standards</h2>
+        <ul>
+          <li>Every vendor integration requires custom mapping code</li>
+          <li>Replacing a single vendor means rewriting all connected systems</li>
+          <li>No one agrees what "order status: active" actually means</li>
+          <li>"Customer" in system A is not the same shape as "Customer" in system B</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Real-world cost</summary>
+          <div class="detail-content">
+            <p>Telecom operators report that integration work can consume 30-40% of IT project budgets. A single vendor swap can take 12-18 months when every interface is bespoke. TMforum standards aim to make this "plug and play" -- not zero effort, but predictable effort with known contracts.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 2: Core Concepts — Slide 4 -->
+    <div class="slide" data-section="Core Concepts" data-section-index="2">
+      <div class="content">
+        <h1>What Is a Catalog?</h1>
+        <ul>
+          <li>A catalog lists everything that <em>can be</em> offered -- the menu</li>
+          <li>Home internet example: "Fiber 100Mbps", "Fiber 500Mbps", "Fiber 1Gbps" are catalog entries</li>
+          <li>A catalog entry describes what a customer could order, not what they have</li>
+          <li>Think of it as the product page on the website before anyone clicks "buy"</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Catalog vs. inventory -- the key distinction</summary>
+          <div class="detail-content">
+            <p>A catalog entry exists whether or not any customer has ordered it. "Fiber 1Gbps" is in the catalog even if no one in your city has signed up yet. Inventory only exists after someone orders and the system provisions it. This separation lets you manage what you sell independently from what you have deployed.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 2: Core Concepts — Slide 5 -->
+    <div class="slide" data-section="Core Concepts" data-section-index="2">
+      <div class="content">
+        <h2>What Is an Order?</h2>
+        <ul>
+          <li>An order is a request to <em>change something</em> -- create, modify, or cancel</li>
+          <li>Home internet example: customer orders "Fiber 100Mbps" -- this creates a Product Order</li>
+          <li>The order captures: what was requested, who requested it, and the current status</li>
+          <li>Orders drive the system -- nothing changes in inventory without an order</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Orders are not just "new" requests</summary>
+          <div class="detail-content">
+            <p>An order can be: a new activation ("give me internet"), a modification ("upgrade me to 500Mbps"), or a cancellation ("disconnect my service"). The same order structure handles all three. This is why TMforum models orders as "requests to change state" rather than just "purchase records".</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 2: Core Concepts — Slide 6 -->
+    <div class="slide" data-section="Core Concepts" data-section-index="2">
+      <div class="content">
+        <h2>What Is Inventory?</h2>
+        <ul>
+          <li>Inventory records what <em>actually exists</em> right now -- deployed and active</li>
+          <li>Home internet example: after the order is fulfilled, "Fiber 100Mbps" for customer #4521 appears in inventory</li>
+          <li>Inventory tracks real instances: this specific customer, this specific connection, this specific router</li>
+          <li>If the catalog is the menu, inventory is what is actually on the plates</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Why inventory matters for developers</summary>
+          <div class="detail-content">
+            <p>When your API needs to answer "what does this customer currently have?", you query inventory -- not orders, not catalogs. Inventory is the source of truth for the current state of the world. Orders tell you how you got here; catalogs tell you what is possible; inventory tells you what is real.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 2: Core Concepts — Slide 7 -->
+    <div class="slide" data-section="Core Concepts" data-section-index="2">
+      <div class="content">
+        <h2>The Lifecycle: Catalog &rarr; Order &rarr; Inventory</h2>
+        <ul>
+          <li><strong>Catalog:</strong> "Fiber 100Mbps" exists as an available offering</li>
+          <li><strong>Order:</strong> Customer requests "Fiber 100Mbps" -- system creates a product order</li>
+          <li><strong>Inventory:</strong> After fulfillment, "Fiber 100Mbps for customer #4521" exists as a live instance</li>
+          <li>This cycle repeats at every layer: products, services, and resources each have their own catalog, orders, and inventory</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Why three separate systems instead of one?</summary>
+          <div class="detail-content">
+            <p>Separating catalog, order, and inventory lets different teams own different concerns. The product team manages the catalog (what can we sell?). The order management team handles fulfillment workflows. The operations team manages inventory (what is deployed?). Changes to the catalog do not break inventory. New order types do not require inventory schema changes. Each system evolves independently.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 2: Core Concepts — Diagram: Catalog-Order-Inventory Flow -->
+    <div class="slide" data-section="Core Concepts" data-section-index="2">
+      <div class="content">
+        <h2>Catalog &rarr; Order &rarr; Inventory Flow</h2>
+        <div class="diagram-container">
+          <div class="diagram-stage active">
+            <pre class="mermaid">
+graph LR
+  classDef default fill:#ecfdf5,stroke:#059669,stroke-width:2px,rx:12,ry:12,color:#064e3b
+  linkStyle default stroke:#059669,stroke-width:2px
+  PC["Product Catalog\n'Home Fiber 100Mbps'\navailable to order"]
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph LR
+  classDef default fill:#ecfdf5,stroke:#059669,stroke-width:2px,rx:12,ry:12,color:#064e3b
+  linkStyle default stroke:#059669,stroke-width:2px
+  PC["Product Catalog\n'Home Fiber 100Mbps'\navailable to order"]
+  PO["Product Order\nCustomer requests\nHome Fiber installation"]
+  PC -->|"customer selects"| PO
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph LR
+  classDef default fill:#ecfdf5,stroke:#059669,stroke-width:2px,rx:12,ry:12,color:#064e3b
+  linkStyle default stroke:#059669,stroke-width:2px
+  PC["Product Catalog\n'Home Fiber 100Mbps'\navailable to order"]
+  PO["Product Order\nCustomer requests\nHome Fiber installation"]
+  PI["Product Inventory\n'Home Fiber 100Mbps'\nactive subscription"]
+  PC -->|"customer selects"| PO
+  PO -->|"fulfillment creates"| PI
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph LR
+  classDef default fill:#ecfdf5,stroke:#059669,stroke-width:2px,rx:12,ry:12,color:#064e3b
+  linkStyle default stroke:#059669,stroke-width:2px
+  PC["Product Catalog\n'Home Fiber 100Mbps'\navailable to order"]
+  PO["Product Order\nCustomer requests\nHome Fiber installation"]
+  PI["Product Inventory\n'Home Fiber 100Mbps'\nactive subscription"]
+  PC -->|"customer selects"| PO
+  PO -->|"fulfillment creates"| PI
+  PI -.->|"validates against"| PC
+            </pre>
+          </div>
+        </div>
+        <p class="diagram-progress-hint">Step 1 of 4 — press &rarr; to build</p>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 8 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h1>The Three-Layer Model</h1>
+        <ul>
+          <li>TMforum splits everything into three layers: <strong>Product</strong>, <strong>Service</strong>, <strong>Resource</strong></li>
+          <li>A customer orders a <em>product</em> -- behind it, <em>services</em> are activated, using <em>resources</em></li>
+          <li>Home internet: you buy "Fiber 100Mbps" (product) &rarr; IP connectivity is activated (service) &rarr; a port and router are assigned (resources)</li>
+          <li>Each layer has its own catalog, orders, and inventory</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Why three layers instead of one?</summary>
+          <div class="detail-content">
+            <p>Imagine you upgrade from 100Mbps to 500Mbps. The product changes (new plan, new price). The service changes (new bandwidth parameters). But the resources stay the same -- same router, same port, same fiber cable. If everything were in one model, you could not change the product without touching the resource records. The three-layer split lets each concern evolve independently.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 9 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>Product Layer</h2>
+        <ul>
+          <li>A product is what the <strong>customer sees and buys</strong></li>
+          <li>It has a name, a price, a description -- the commercial offering</li>
+          <li>Home internet examples:
+            <ul>
+              <li>"Home Fiber 100Mbps" -- basic internet package</li>
+              <li>"Home Fiber 100Mbps + VoIP" -- internet bundled with phone</li>
+              <li>"Business Fiber 500Mbps + Static IP" -- business bundle</li>
+            </ul>
+          </li>
+          <li>The product layer does not know about routers or ports -- only what is sold</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Product catalog vs. product inventory</summary>
+          <div class="detail-content">
+            <p>The product catalog lists offerings ("Home Fiber 100Mbps" at $49/month). Product inventory records what specific customers have ("Customer #4521 has Home Fiber 100Mbps, activated Jan 15"). Same concept, but catalog is the template and inventory is the instance.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 10 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>Service Layer</h2>
+        <ul>
+          <li>A service is the <strong>technical capability</strong> delivered to fulfill the product</li>
+          <li>Services are invisible to the customer but critical to delivery teams</li>
+          <li>Home internet examples:
+            <ul>
+              <li>IP Connectivity Service -- provides internet access at specified bandwidth</li>
+              <li>VoIP Service -- provides voice calls over the internet connection</li>
+              <li>DNS Service -- resolves domain names for the connection</li>
+            </ul>
+          </li>
+          <li>One product can require multiple services working together</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Services as the bridge</summary>
+          <div class="detail-content">
+            <p>The service layer bridges the gap between what the customer bought and what is physically deployed. The customer does not care about "IP Connectivity Service" -- they care about "internet works". The field technician does not care about "Home Fiber 100Mbps" -- they care about which port to configure. Services translate between these two worlds.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 11 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>Resource Layer</h2>
+        <ul>
+          <li>A resource is a <strong>physical or logical thing</strong> that makes services work</li>
+          <li>Resources are what operations and network teams manage day-to-day</li>
+          <li>Home internet examples:
+            <ul>
+              <li>ONT device -- the box installed at the customer premises</li>
+              <li>OLT port -- the slot in the central office serving this connection</li>
+              <li>Router -- customer-premises equipment for WiFi</li>
+              <li>VLAN configuration -- logical network segmentation</li>
+            </ul>
+          </li>
+          <li>Resources exist independently of any product -- a port exists even if no one is using it</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Physical vs. logical resources</summary>
+          <div class="detail-content">
+            <p>TMforum distinguishes physical resources (ONT device, router, fiber cable) from logical resources (VLAN, IP address block, bandwidth allocation). Both are tracked in resource inventory. A physical resource has a serial number and a location. A logical resource has a configuration and a state. Both can be independently provisioned and decommissioned.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 12 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>One Product, Many Layers</h2>
+        <ul>
+          <li><strong>"Home Fiber 100Mbps"</strong> decomposes into:
+            <ul>
+              <li>Services: IP Connectivity (100Mbps) + DNS</li>
+              <li>Resources: 1 ONT, 1 OLT port, 1 router, VLAN config</li>
+            </ul>
+          </li>
+          <li class="fragment"><strong>"Home Fiber 100Mbps + VoIP"</strong> adds:
+            <ul>
+              <li>Services: + VoIP Service</li>
+              <li>Resources: + SIP trunk config, + phone number allocation</li>
+            </ul>
+          </li>
+          <li class="fragment"><strong>Upgrade to 500Mbps</strong> changes:
+            <ul>
+              <li>Product: new plan, new price</li>
+              <li>Service: bandwidth parameter updated</li>
+              <li>Resources: unchanged -- same hardware</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Diagram: Three-Layer Model -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>Three-Layer Model: Home Internet</h2>
+        <div class="diagram-container">
+          <div class="diagram-stage active">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#fffbeb,stroke:#d97706,stroke-width:2px,rx:12,ry:12,color:#78350f
+  linkStyle default stroke:#d97706,stroke-width:2px
+  subgraph Product["Product Layer"]
+    P1["Home Fiber 100Mbps\n(what customer buys)"]
+  end
+  style Product fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#fffbeb,stroke:#d97706,stroke-width:2px,rx:12,ry:12,color:#78350f
+  linkStyle default stroke:#d97706,stroke-width:2px
+  subgraph Product["Product Layer"]
+    P1["Home Fiber 100Mbps\n(what customer buys)"]
+  end
+  subgraph Service["Service Layer"]
+    S1["IP Connectivity\n100/20 Mbps"]
+    S2["VoIP Service\n(included)"]
+  end
+  P1 -->|"requires"| S1
+  P1 -->|"requires"| S2
+  style Product fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,rx:8,ry:8
+  style Service fill:#fde68a,stroke:#d97706,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#fffbeb,stroke:#d97706,stroke-width:2px,rx:12,ry:12,color:#78350f
+  linkStyle default stroke:#d97706,stroke-width:2px
+  subgraph Product["Product Layer"]
+    P1["Home Fiber 100Mbps\n(what customer buys)"]
+  end
+  subgraph Service["Service Layer"]
+    S1["IP Connectivity\n100/20 Mbps"]
+    S2["VoIP Service\n(included)"]
+  end
+  subgraph Resource["Resource Layer"]
+    R1["ONT Device\n(customer premise)"]
+    R2["OLT Port\n(central office)"]
+    R3["VLAN Config\n(network)"]
+  end
+  P1 -->|"requires"| S1
+  P1 -->|"requires"| S2
+  S1 -->|"relies on"| R1
+  S1 -->|"relies on"| R2
+  S1 -->|"relies on"| R3
+  S2 -->|"relies on"| R1
+  style Product fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,rx:8,ry:8
+  style Service fill:#fde68a,stroke:#d97706,stroke-width:2px,rx:8,ry:8
+  style Resource fill:#fcd34d,stroke:#b45309,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+        </div>
+        <p class="diagram-progress-hint">Step 1 of 3 — press &rarr; to build</p>
+      </div>
+    </div>
+
+    <!-- Section 3: Product / Service / Resource — Slide 13 -->
+    <div class="slide" data-section="Product / Service / Resource" data-section-index="3">
+      <div class="content">
+        <h2>Why Separate Layers?</h2>
+        <ul>
+          <li><strong>Different owners:</strong> product managers own products, network engineers own resources, service designers own services</li>
+          <li><strong>Different change triggers:</strong> a price change is product-only; a hardware swap is resource-only</li>
+          <li><strong>Different lifecycles:</strong> a product can be discontinued while its resources are reassigned to a new product</li>
+          <li><strong>Independent scaling:</strong> teams can evolve their layer without breaking others</li>
+        </ul>
+        <details class="study-detail">
+          <summary>The lifecycle independence argument</summary>
+          <div class="detail-content">
+            <p>Consider: a customer cancels their internet. The product is terminated. The services are deactivated. But the ONT device stays at the premises for 30 days in case they resubscribe. The OLT port is freed immediately for another customer. The VLAN is torn down. Each resource has its own decommissioning timeline. Without separate layers, you would need one massive status machine tracking all of these simultaneously.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 4: Parties — Slide 14 -->
+    <div class="slide" data-section="Parties" data-section-index="4">
+      <div class="content">
+        <h1>Parties: Who Is Involved?</h1>
+        <ul>
+          <li>A <strong>Party</strong> is any person or organization that participates in business</li>
+          <li><strong>Individual:</strong> a specific person -- a customer, a technician, a manager</li>
+          <li><strong>Organization:</strong> a company, department, or partner -- "Acme Corp", "Network Operations"</li>
+          <li>TMforum keeps the party model generic: the same structure handles customers, employees, and vendors</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Why not just "Customer"?</summary>
+          <div class="detail-content">
+            <p>A person can be a customer in one context and a technician in another. An organization can be both a supplier and a customer. By modeling them as generic "Parties" with assigned roles, the system avoids duplicating records. One party entity, many roles -- this is the TMforum approach to identity.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 4: Parties — Slide 15 -->
+    <div class="slide" data-section="Parties" data-section-index="4">
+      <div class="content">
+        <h2>Parties in the Bigger Picture</h2>
+        <ul>
+          <li><strong>Parties + Products:</strong> a party (customer) owns a product instance in inventory</li>
+          <li><strong>Parties + Orders:</strong> a party (requester) initiates an order; another party (approver) may authorize it</li>
+          <li><strong>Parties + Resources:</strong> a party (operator) manages network equipment</li>
+          <li>Every entity in the system has a "who" attached through party relationships</li>
+        </ul>
+        <details class="study-detail">
+          <summary>RelatedParty pattern</summary>
+          <div class="detail-content">
+            <p>In TMforum APIs, you will see a "relatedParty" array on many entities -- orders, products, services. Each entry has an "id", "role" (like "customer" or "technicalContact"), and a reference type ("Individual" or "Organization"). This pattern appears in almost every TMforum API. Once you recognize it, you can navigate any spec.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 4: Parties — Slide 16 -->
+    <div class="slide" data-section="Parties" data-section-index="4">
+      <div class="content">
+        <h2>Party Roles: Home Internet Example</h2>
+        <ul>
+          <li class="fragment"><strong>Subscriber:</strong> Maria Garcia -- the person who signed the contract and pays the bill</li>
+          <li class="fragment"><strong>Account Holder:</strong> Garcia Household -- the organizational entity on the account</li>
+          <li class="fragment"><strong>Technical Contact:</strong> Carlos Garcia -- the person who the ISP calls for on-site access</li>
+          <li class="fragment"><strong>Service Provider:</strong> FiberCo Inc. -- the organization delivering the service</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Same person, different roles</summary>
+          <div class="detail-content">
+            <p>Maria could also be a technical contact on a different account. Carlos could be a subscriber on his own business account. The party (the person) stays the same -- only the role changes per context. This is why TMforum separates "Party" from "PartyRole". The party is who you are; the role is what you do in a given relationship.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 4: Parties — Slide 17 (Party Relationships Diagram) -->
+    <div class="slide" data-section="Parties" data-section-index="4">
+      <div class="content">
+        <h2>Party Relationships: Home Internet</h2>
+        <div class="diagram-container">
+          <div class="diagram-stage active">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,rx:12,ry:12,color:#3b0764
+  linkStyle default stroke:#7c3aed,stroke-width:2px
+  subgraph Party["Party"]
+    IND["Individual\n(a person)"]
+    ORG["Organization\n(a company)"]
+  end
+  style Party fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,rx:12,ry:12,color:#3b0764
+  linkStyle default stroke:#7c3aed,stroke-width:2px
+  subgraph Party["Party"]
+    IND["Individual\n(a person)"]
+    ORG["Organization\n(a company)"]
+  end
+  subgraph Roles["Party Roles"]
+    R1["Subscriber\n(uses the service)"]
+    R2["Account Holder\n(pays the bill)"]
+    R3["Technical Contact\n(handles issues)"]
+  end
+  IND -->|"plays role"| R1
+  IND -->|"plays role"| R2
+  ORG -->|"plays role"| R3
+  style Party fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,rx:8,ry:8
+  style Roles fill:#ddd6fe,stroke:#7c3aed,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+          <div class="diagram-stage">
+            <pre class="mermaid">
+graph TB
+  classDef default fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,rx:12,ry:12,color:#3b0764
+  linkStyle default stroke:#7c3aed,stroke-width:2px
+  subgraph Party["Party"]
+    IND["Individual\n(a person)"]
+    ORG["Organization\n(a company)"]
+  end
+  subgraph Roles["Party Roles"]
+    R1["Subscriber\n(uses the service)"]
+    R2["Account Holder\n(pays the bill)"]
+    R3["Technical Contact\n(handles issues)"]
+  end
+  PROD["Product\nHome Fiber 100Mbps"]
+  ORD["Product Order"]
+  IND -->|"plays role"| R1
+  IND -->|"plays role"| R2
+  ORG -->|"plays role"| R3
+  R1 -->|"subscribed to"| PROD
+  R2 -->|"responsible for"| ORD
+  R3 -->|"manages"| PROD
+  style Party fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,rx:8,ry:8
+  style Roles fill:#ddd6fe,stroke:#7c3aed,stroke-width:2px,rx:8,ry:8
+            </pre>
+          </div>
+        </div>
+        <p class="diagram-progress-hint">Step 1 of 3 -- press right-arrow to build</p>
+      </div>
+    </div>
+
+    <!-- Section 5: Open API Structure — Slide 18 -->
+    <div class="slide" data-section="Open API Structure" data-section-index="5">
+      <div class="content">
+        <h1>Anatomy of a TMforum API Spec</h1>
+        <ul>
+          <li>Each API is published as a document (OpenAPI/Swagger format) with standard sections</li>
+          <li><strong>Resource model:</strong> the entities and their attributes (e.g., ProductOrder, Product, Party)</li>
+          <li><strong>API operations:</strong> the endpoints -- what you can GET, POST, PATCH, DELETE</li>
+          <li><strong>Notification model:</strong> events published when things change (e.g., "OrderStateChangeEvent")</li>
+          <li><strong>Conformance profile:</strong> which operations are mandatory vs. optional for compliance</li>
+        </ul>
+        <details class="study-detail">
+          <summary>Where to find the specs</summary>
+          <div class="detail-content">
+            <p>TMforum publishes API specs on their website (tmforum.org) under the Open API program. Each API has a unique number (e.g., TMF622 for Product Ordering, TMF620 for Product Catalog). The spec documents include the OpenAPI definition, a user guide explaining the design, and conformance criteria. You will typically work with the OpenAPI YAML/JSON and reference the user guide for context.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 5: Open API Structure — Slide 18 -->
+    <div class="slide" data-section="Open API Structure" data-section-index="5">
+      <div class="content">
+        <h2>What Developers Use Most</h2>
+        <ul>
+          <li><strong>Paths (endpoints):</strong> /productOrder, /product, /serviceOrder -- where you send requests</li>
+          <li><strong>Schemas (data models):</strong> the shape of request/response bodies -- fields, types, required vs. optional</li>
+          <li><strong>Operations:</strong> what each endpoint accepts -- List (GET), Retrieve (GET by ID), Create (POST), Update (PATCH)</li>
+          <li><strong>Filtering:</strong> TMforum APIs support attribute filtering via query parameters on list operations</li>
+        </ul>
+        <details class="study-detail">
+          <summary>The pattern you will see everywhere</summary>
+          <div class="detail-content">
+            <p>Almost every TMforum API follows the same CRUD pattern: GET /resource (list with filters), GET /resource/{id} (retrieve one), POST /resource (create), PATCH /resource/{id} (partial update), DELETE /resource/{id} (remove). Once you learn this pattern on one API, you can navigate any of the 50+ APIs. The differences are in the data models, not the operations.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Section 5: Open API Structure — Slide 19 -->
+    <div class="slide" data-section="Open API Structure" data-section-index="5">
+      <div class="content">
+        <h2>Preparing for the API Walkthrough</h2>
+        <ul>
+          <li>Next: we will open a real TMforum API spec (PDF) and walk through it together</li>
+          <li>Look for: <strong>the resource model diagram</strong> -- it shows all entities and relationships</li>
+          <li>Look for: <strong>mandatory vs. optional fields</strong> -- what you must implement</li>
+          <li>Look for: <strong>lifecycle states</strong> -- how an order moves from "acknowledged" to "completed"</li>
+          <li>Look for: <strong>notification events</strong> -- what your system should publish when state changes</li>
+        </ul>
+        <details class="study-detail">
+          <summary>How to read a TMforum spec efficiently</summary>
+          <div class="detail-content">
+            <p>Start with the resource model diagram (usually in section 2 or 3). This gives you the big picture. Then jump to the API operations table to see what endpoints exist. Finally, look at the schema definitions for the entities you care about. Skip the conformance section on first read -- come back to it when you are deciding what to implement. The user guide document (separate from the API spec) often has the best explanations of design intent.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.13.0/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#e0f2fe',
+        primaryTextColor: '#1e293b',
+        primaryBorderColor: '#94a3b8',
+        lineColor: '#64748b',
+        secondaryColor: '#f0fdf4',
+        tertiaryColor: '#fefce8',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        fontSize: '15px',
+        nodeBorder: '#94a3b8',
+        clusterBkg: '#f8fafc',
+        clusterBorder: '#cbd5e1',
+        edgeLabelBackground: '#ffffff',
+        nodeTextColor: '#1e293b'
+      }
+    });
+
+    const SLIDE_W = 1280;
+    const container = document.querySelector('.slide-container');
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const sectionNameEl = document.getElementById('sectionName');
+    const tocOverlay = document.getElementById('tocOverlay');
+    const tocList = document.getElementById('tocList');
+
+    // Section color map matching CSS custom properties
+    const sectionColors = {
+      '1': getComputedStyle(document.documentElement).getPropertyValue('--section-1').trim(),
+      '2': getComputedStyle(document.documentElement).getPropertyValue('--section-2').trim(),
+      '3': getComputedStyle(document.documentElement).getPropertyValue('--section-3').trim(),
+      '4': getComputedStyle(document.documentElement).getPropertyValue('--section-4').trim(),
+      '5': getComputedStyle(document.documentElement).getPropertyValue('--section-5').trim()
+    };
+
+    // Helper: get current slide index
+    function getCurrentSlideIndex() {
+      return Math.round(container.scrollLeft / SLIDE_W);
+    }
+
+    // Progress update function
+    function updateProgress() {
+      const currentSlide = getCurrentSlideIndex();
+      const progress = totalSlides > 1 ? (currentSlide / (totalSlides - 1)) * 100 : 0;
+      progressBar.style.width = progress + '%';
+      slideCounter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+
+      const slide = slides[currentSlide];
+      if (slide) {
+        const sectionName = slide.getAttribute('data-section') || '';
+        const sectionIndex = slide.getAttribute('data-section-index') || '1';
+        sectionNameEl.textContent = 'Section ' + sectionIndex + ': ' + sectionName;
+        progressBar.style.backgroundColor = sectionColors[sectionIndex] || sectionColors['1'];
+      }
+    }
+
+    container.addEventListener('scroll', updateProgress);
+    updateProgress();
+
+    // Build TOC dynamically
+    const seenSections = new Set();
+    slides.forEach((slide, index) => {
+      const sectionName = slide.getAttribute('data-section');
+      const sectionIndex = slide.getAttribute('data-section-index');
+      const key = sectionIndex + ':' + sectionName;
+      if (sectionName && !seenSections.has(key)) {
+        seenSections.add(key);
+        const li = document.createElement('li');
+        const dot = document.createElement('span');
+        dot.className = 'toc-dot';
+        dot.style.backgroundColor = sectionColors[sectionIndex] || '#999';
+        li.appendChild(dot);
+        li.appendChild(document.createTextNode('Section ' + sectionIndex + ': ' + sectionName));
+        li.addEventListener('click', () => {
+          tocOverlay.classList.remove('active');
+          container.scrollTo({ left: index * SLIDE_W, behavior: 'smooth' });
+        });
+        tocList.appendChild(li);
+      }
+    });
+
+    // Keyboard navigation with TOC and fragment support
+    document.addEventListener('keydown', (e) => {
+      const tocActive = tocOverlay.classList.contains('active');
+
+      // TOC toggle
+      if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        tocOverlay.classList.toggle('active');
+        return;
+      }
+
+      // Escape closes TOC
+      if (e.key === 'Escape') {
+        if (tocActive) {
+          e.preventDefault();
+          tocOverlay.classList.remove('active');
+        }
+        return;
+      }
+
+      // Suppress navigation when TOC is open
+      if (tocActive) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        const currentSlide = slides[getCurrentSlideIndex()];
+        if (currentSlide) {
+          // Diagram stage handling (before fragment handling)
+          const stages = currentSlide.querySelectorAll('.diagram-stage');
+          if (stages.length > 0) {
+            const activeStage = currentSlide.querySelector('.diagram-stage.active');
+            const activeIndex = activeStage ? Array.from(stages).indexOf(activeStage) : -1;
+            if (activeIndex < stages.length - 1) {
+              if (activeStage) activeStage.classList.remove('active');
+              const nextStage = stages[activeIndex + 1];
+              nextStage.classList.add('active');
+              renderStage(nextStage);
+              updateDiagramHint(currentSlide, activeIndex + 1, stages.length);
+              return;
+            }
+          }
+          // Fragment handling (fallback)
+          const hiddenFragments = currentSlide.querySelectorAll('.fragment:not(.visible)');
+          if (hiddenFragments.length > 0) {
+            hiddenFragments[0].classList.add('visible');
+            return;
+          }
+        }
+        container.scrollBy({ left: SLIDE_W, behavior: 'smooth' });
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const currentSlide = slides[getCurrentSlideIndex()];
+        if (currentSlide) {
+          // Diagram stage reverse handling (before fragment handling)
+          const stages = currentSlide.querySelectorAll('.diagram-stage');
+          if (stages.length > 0) {
+            const activeStage = currentSlide.querySelector('.diagram-stage.active');
+            const activeIndex = activeStage ? Array.from(stages).indexOf(activeStage) : -1;
+            if (activeIndex > 0) {
+              activeStage.classList.remove('active');
+              const prevStage = stages[activeIndex - 1];
+              prevStage.classList.add('active');
+              renderStage(prevStage);
+              updateDiagramHint(currentSlide, activeIndex - 1, stages.length);
+              return;
+            }
+          }
+          // Fragment reverse handling (fallback)
+          const visibleFragments = currentSlide.querySelectorAll('.fragment.visible');
+          if (visibleFragments.length > 0) {
+            visibleFragments[visibleFragments.length - 1].classList.remove('visible');
+            return;
+          }
+        }
+        container.scrollBy({ left: -SLIDE_W, behavior: 'smooth' });
+      }
+    });
+
+    // Helper: update diagram progress hint text
+    function updateDiagramHint(slide, currentIndex, totalStages) {
+      const hint = slide.querySelector('.diagram-progress-hint');
+      if (hint) {
+        hint.textContent = 'Step ' + (currentIndex + 1) + ' of ' + totalStages + ' \u2014 press \u2192 to build';
+      }
+    }
+
+    // Store Mermaid source text before rendering, then only render active stages.
+    // Hidden stages (display:none) can't be measured by Mermaid, producing broken SVGs.
+    document.querySelectorAll('.diagram-stage').forEach(stage => {
+      const pre = stage.querySelector('.mermaid');
+      if (pre) stage.dataset.mermaidSrc = pre.textContent.trim();
+    });
+
+    // Ensure first diagram-stage in each diagram slide is active
+    document.querySelectorAll('.diagram-container').forEach(container => {
+      const stages = container.querySelectorAll('.diagram-stage');
+      if (stages.length > 0 && !container.querySelector('.diagram-stage.active')) {
+        stages[0].classList.add('active');
+      }
+    });
+
+    // Only render active (visible) stages now
+    await mermaid.run({ querySelector: '.diagram-stage.active .mermaid' });
+
+    // Helper: render a stage's Mermaid diagram on demand
+    async function renderStage(stage) {
+      if (stage.dataset.rendered) return;
+      const pre = stage.querySelector('.mermaid');
+      if (!pre) return;
+      // Reset to source text so Mermaid can re-render
+      pre.innerHTML = stage.dataset.mermaidSrc;
+      pre.removeAttribute('data-processed');
+      await mermaid.run({ nodes: [pre] });
+      stage.dataset.rendered = 'true';
+    }
+
+    // Mark initially active stages as rendered
+    document.querySelectorAll('.diagram-stage.active').forEach(s => s.dataset.rendered = 'true');
+  </script>
+
+<script>(function() {
+  function openFullscreen(e) {
+    e.preventDefault();
+
+    // Snapshot runtime iframe state
+    var prevBodyStyle = document.body.getAttribute('style') || '';
+    var prevHtmlStyle = document.documentElement.getAttribute('style') || '';
+    var hadIframeClass = document.body.classList.contains('in-iframe');
+
+    // Strip iframe-specific state so the serialized HTML is clean
+    document.body.removeAttribute('style');
+    document.documentElement.removeAttribute('style');
+    document.body.classList.remove('in-iframe');
+
+    // Serialize clean HTML
+    var html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+
+    // Restore iframe state (the Confluence view continues unaffected)
+    if (prevBodyStyle) document.body.setAttribute('style', prevBodyStyle);
+    if (prevHtmlStyle) document.documentElement.setAttribute('style', prevHtmlStyle);
+    if (hadIframeClass) document.body.classList.add('in-iframe');
+
+    var blob = new Blob([html], { type: 'text/html' });
+    window.open(URL.createObjectURL(blob), '_blank');
+  }
+  try {
+    if (window.self !== window.top) {
+      document.body.classList.add('in-iframe');
+      document.getElementById('fullscreenBtn').addEventListener('click', openFullscreen);
+    }
+  } catch (e) {
+    document.body.classList.add('in-iframe');
+    document.getElementById('fullscreenBtn').addEventListener('click', openFullscreen);
+  }
+})();</script>
+
+</body>
+</html>
